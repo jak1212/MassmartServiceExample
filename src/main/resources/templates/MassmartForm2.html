@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Title</title>
+    <style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+  }
+
+  .ot-form-wrapper {
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    border: none;
+  }
+
+  .ot-form-wrapper iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+</style>
+
+    <div class="ot-form-wrapper">
+        <iframe src="https://walmart-uat-portal.my.onetrust.com/incident-portal/webforms/5109e1c1-d5b9-4673-aa3e-93c9442a35df/d4358d44-927d-40e7-9248-9a3636897c43">
+        </iframe>
+    </div>
+
+
+</head>
+<body>
+<div id="email-error" style="color: red; font-size: 0.9em;"></div>
+<script>
+const observer = new MutationObserver(() => {
+  const btn = [...document.querySelectorAll("button")].find(
+    (el) => el.textContent.trim() === "Submit"
+  );
+  if (btn && !btn.getAttribute("type")) {
+    btn.setAttribute("type", "submit");
+    console.log("Set type='submit' via observer");
+  }
+});
+observer.observe(document.body, { childList: true, subtree: true });
+
+</script>
+
+<script>
+function waitForElement(selector, callback, interval = 100, timeout = 5000) {
+  const start = Date.now();
+  const check = () => {
+    const element = document.querySelector(selector);
+    if (element) {
+      callback(element);
+    } else if (Date.now() - start < timeout) {
+      setTimeout(check, interval);
+    }
+  };
+  check();
+}
+
+waitForElement("#vt-input-4", function (emailField) {
+  const errorDiv = document.getElementById("email-error");
+  if (!errorDiv) return;
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  emailField.addEventListener("input", function () {
+    const value = emailField.value.trim();
+    if (!emailRegex.test(value)) {
+      errorDiv.textContent = "Please enter a valid email address.";
+      emailField.classList.add("vt-input-element--error");
+    } else {
+      errorDiv.textContent = "";
+      emailField.classList.remove("vt-input-element--error");
+    }
+  });
+});
+</script>
+
+</body>
+</html>
